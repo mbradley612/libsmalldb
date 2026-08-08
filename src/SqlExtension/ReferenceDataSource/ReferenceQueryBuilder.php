@@ -18,7 +18,7 @@
 
 namespace Smalldb\StateMachine\SqlExtension\ReferenceDataSource;
 
-use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\Result;
 use Doctrine\DBAL\Query\QueryBuilder as DoctrineQueryBuilder;
 use Smalldb\StateMachine\Definition\StateMachineDefinition;
 use Smalldb\StateMachine\Provider\SmalldbProviderInterface;
@@ -54,7 +54,7 @@ class ReferenceQueryBuilder extends DoctrineQueryBuilder
 	public function executeRef(): ReferenceQueryResult
 	{
 		$stmt = parent::execute();
-		if ($stmt instanceof Statement) {
+		if ($stmt instanceof Result) {
 			// Wrap statement with something we can use to fetch references
 			return new ReferenceQueryResult($this->dataSource, $stmt);
 		} else {
@@ -91,7 +91,7 @@ class ReferenceQueryBuilder extends DoctrineQueryBuilder
 		$this->setMaxResults($pageSize);
 		$stmt = parent::execute();
 
-		if ($stmt instanceof Statement) {
+		if ($stmt instanceof Result) {
 			// Wrap statement with something we can use to fetch references
 			return new ReferenceQueryResultPaginated($this->dataSource, $stmt, $resultCount, $page, $pageSize);
 		} else {

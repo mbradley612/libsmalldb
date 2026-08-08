@@ -18,7 +18,7 @@
 
 namespace Smalldb\StateMachine\SqlExtension\ReferenceDataSource;
 
-use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\Result;
 
 
 class ReferenceQueryResultPaginated extends ReferenceQueryResult
@@ -33,7 +33,7 @@ class ReferenceQueryResultPaginated extends ReferenceQueryResult
 	 * @param int $currentPage Current page of the result; the first page is 1.
 	 * @param int $pageSize    Number of items per page.
 	 */
-	public function __construct(?DataSource $originalDataSource, Statement $stmt, int $resultCount, int $currentPage, int $pageSize)
+	public function __construct(?DataSource $originalDataSource, Result $stmt, int $resultCount, int $currentPage, int $pageSize)
 	{
 		parent::__construct($originalDataSource, $stmt);
 		$this->resultCount = $resultCount;

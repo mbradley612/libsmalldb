@@ -19,8 +19,7 @@
 namespace Smalldb\StateMachine\SqlExtension\ReferenceDataSource;
 
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Driver\Statement;
-use Doctrine\DBAL\FetchMode;
+use Doctrine\DBAL\Result;
 use Smalldb\StateMachine\Provider\SmalldbProviderInterface;
 use Smalldb\StateMachine\ReferenceDataSource\ReferenceDataSourceInterface;
 use Smalldb\StateMachine\ReferenceInterface;
@@ -82,8 +81,8 @@ class DataSource implements ReferenceDataSourceInterface
 
 		$stmt = $q->execute();
 
-		if ($stmt instanceof Statement) {
-			$data = $stmt->fetch(FetchMode::ASSOCIATIVE);
+		if ($stmt instanceof Result) {
+			$data = $stmt->fetchAssociative();
 		} else {
 			throw new LogicException("Load data select does not return a result set.");  // @codeCoverageIgnore
 		}

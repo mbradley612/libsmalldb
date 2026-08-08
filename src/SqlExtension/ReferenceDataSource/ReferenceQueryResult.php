@@ -18,8 +18,7 @@
 
 namespace Smalldb\StateMachine\SqlExtension\ReferenceDataSource;
 
-use Doctrine\DBAL\Driver\Statement;
-use Doctrine\DBAL\FetchMode;
+use Doctrine\DBAL\Result;
 use IteratorAggregate;
 use Smalldb\StateMachine\ReferenceInterface;
 use Traversable;
@@ -27,17 +26,17 @@ use Traversable;
 
 class ReferenceQueryResult extends DataSource implements IteratorAggregate
 {
-	private Statement $stmt;
+	private Result $stmt;
 
 
-	public function __construct(?DataSource $originalDataSource, Statement $stmt)
+	public function __construct(?DataSource $originalDataSource, Result $stmt)
 	{
 		parent::__construct($originalDataSource);
 		$this->stmt = $stmt;
 	}
 
 
-	public function getWrappedStatement(): Statement
+	public function getWrappedStatement(): Result
 	{
 		return $this->stmt;
 	}
@@ -45,7 +44,7 @@ class ReferenceQueryResult extends DataSource implements IteratorAggregate
 
 	public function fetch(): ?ReferenceInterface
 	{
-		$row = $this->stmt->fetch(FetchMode::ASSOCIATIVE);
+		$row = $this->stmt->fetchAssociative();
 		if ($row === false) {
 			return null;
 		} else {
@@ -63,7 +62,7 @@ class ReferenceQueryResult extends DataSource implements IteratorAggregate
 	public function fetchAll(): array
 	{
 		$list = [];
-		while (($row = $this->stmt->fetch(FetchMode::ASSOCIATIVE)) !== false) {
+		while (($row = $this->stmt->fetchAssociative()) !== false) {
 			$ref = new $this->refClass($this->smalldb, $this->machineProvider, $this);
 			/** @noinspection PhpUndefinedMethodInspection */
 			($this->refClass)::hydrateFromArray($ref, $row);
@@ -75,7 +74,7 @@ class ReferenceQueryResult extends DataSource implements IteratorAggregate
 
 	public function getIterator(): Traversable
 	{
-		while (($row = $this->stmt->fetch(FetchMode::ASSOCIATIVE)) !== false) {
+		while (($row = $this->stmt->fetchAssociative()) !== false) {
 			$ref = new $this->refClass($this->smalldb, $this->machineProvider, $this);
 			/** @noinspection PhpUndefinedMethodInspection */
 			($this->refClass)::hydrateFromArray($ref, $row);

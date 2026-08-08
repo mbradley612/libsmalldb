@@ -18,17 +18,16 @@
 
 namespace Smalldb\StateMachine\SqlExtension\ReferenceDataSource;
 
-use Doctrine\DBAL\FetchMode;
-use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\Result;
 use Smalldb\StateMachine\ReferenceInterface;
 
 
 class DataLoader extends DataSource
 {
 
-	public function fetch(Statement $stmt): ?ReferenceInterface
+	public function fetch(Result $stmt): ?ReferenceInterface
 	{
-		$row = $stmt->fetch(FetchMode::ASSOCIATIVE);
+		$row = $stmt->fetchAssociative();
 		if ($row === false) {
 			return null;
 		} else {
@@ -43,10 +42,10 @@ class DataLoader extends DataSource
 	/**
 	 * @return ReferenceInterface[]
 	 */
-	public function fetchAll(Statement $stmt): array
+	public function fetchAll(Result $stmt): array
 	{
 		$list = [];
-		while (($row = $stmt->fetch(FetchMode::ASSOCIATIVE)) !== false) {
+		while (($row = $stmt->fetchAssociative()) !== false) {
 			$ref = new $this->refClass($this->smalldb, $this->machineProvider, $this);
 			/** @noinspection PhpUndefinedMethodInspection */
 			($this->refClass)::hydrateFromArray($ref, $row);
@@ -61,9 +60,9 @@ class DataLoader extends DataSource
 	 *
 	 * TODO: Return a proper collection which provides rowCount() and other useful features.
 	 */
-	public function fetchAllIter(Statement $stmt): iterable
+	public function fetchAllIter(Result $stmt): iterable
 	{
-		while (($row = $stmt->fetch(FetchMode::ASSOCIATIVE)) !== false) {
+		while (($row = $stmt->fetchAssociative()) !== false) {
 			$ref = new $this->refClass($this->smalldb, $this->machineProvider, $this);
 			/** @noinspection PhpUndefinedMethodInspection */
 			($this->refClass)::hydrateFromArray($ref, $row);
